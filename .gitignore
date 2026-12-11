@@ -1,0 +1,16 @@
+SPEC.md
+
+# Dependencies
+node_modules/
+
+# Secrets — only .env.example is committed
+.env
+.env.local
+
+# Build / test output
+dist/
+coverage/
+
+# OS / editor noise
+.DS_Store
+*.log
