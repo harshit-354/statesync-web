@@ -1,0 +1,25 @@
+import { AppError } from '../utils/AppError.js';
+
+// The one place errors become HTTP responses, so every error has the same
+// shape: { error: { code, message, details? } }.
+// Express knows this is an error handler because it takes 4 arguments.
+// eslint-disable-next-line no-unused-vars
+export function errorHandler(err, req, res, next) {
+  if (err instanceof AppError) {
+    return res.status(err.status).json({
+      error: { code: err.code, message: err.message, details: err.details },
+    });
+  }
+
+  // express.json() throws these before any route runs.
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body is not valid JSON' } });
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' } });
+  }
+
+  // Anything else is a bug: log the details, but never leak them to the client.
+  console.error(err);
+  return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' } });
+}
