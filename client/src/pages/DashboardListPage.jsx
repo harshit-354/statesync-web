@@ -9,8 +9,12 @@ export default function DashboardListPage() {
     return (
       <section>
         <h1>Dashboards</h1>
-        <p className="error" role="alert">Couldn't load your dashboards: {error.message}</p>
-        <button type="button" className="button" onClick={reload}>Try again</button>
+        <p className="error" role="alert">
+          Couldn't load your dashboards: {error.message}
+        </p>
+        <button type="button" className="button" onClick={reload}>
+          Try again
+        </button>
       </section>
     );
   }

@@ -12,7 +12,11 @@ export default function FormField({ label, name, error, ...inputProps }) {
         aria-describedby={error ? errorId : undefined}
         {...inputProps}
       />
-      {error && <p id={errorId} className="error">{error}</p>}
+      {error && (
+        <p id={errorId} className="error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -53,7 +53,10 @@ describe('dashboard CRUD', () => {
   it('saves the dataset and widgets, then publishes', async () => {
     const { id } = await createDashboard(ada);
 
-    const saved = await ada('patch', `/dashboards/${id}`, { datasetKey: 'sales', widgets: [widget] });
+    const saved = await ada('patch', `/dashboards/${id}`, {
+      datasetKey: 'sales',
+      widgets: [widget],
+    });
     expect(saved.status).toBe(200);
     expect(saved.body.dashboard.status).toBe('draft');
 

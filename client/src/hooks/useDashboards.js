@@ -12,8 +12,6 @@ export function useDashboards() {
   // Runs on load, and again each time reload() changes "attempt".
   useEffect(() => {
     let ignore = false;
-    setDashboards(null);
-    setError(null);
 
     api('/dashboards')
       .then((data) => !ignore && setDashboards(data.dashboards))
@@ -46,7 +44,11 @@ export function useDashboards() {
     setDashboards((list) => list.filter((item) => item.id !== id));
   }
 
-  const reload = () => setAttempt((count) => count + 1);
+  function reload() {
+    setDashboards(null);
+    setError(null);
+    setAttempt((count) => count + 1);
+  }
 
   return { dashboards, error, create, rename, remove, reload };
 }

@@ -29,7 +29,5 @@ export function countUnsavedChanges(draft, saved) {
 
   const datasetChanged = draft.datasetKey !== saved.datasetKey;
 
-  return (
-    added.length + removed.length + edited.length + Number(reordered) + Number(datasetChanged)
-  );
+  return added.length + removed.length + edited.length + Number(reordered) + Number(datasetChanged);
 }

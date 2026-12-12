@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { isBlank } from '../utils/validation.js';
 
 export default function DashboardListItem({ dashboard, onRename, onRemove }) {
   const [editing, setEditing] = useState(false);
@@ -23,6 +24,8 @@ export default function DashboardListItem({ dashboard, onRename, onRemove }) {
   function handleRename(event) {
     event.preventDefault();
     const name = new FormData(event.currentTarget).get('name');
+    // "required" on the input accepts spaces.
+    if (isBlank(name)) return setError('Name is required');
     run(() => onRename(dashboard.id, name));
   }
 
@@ -49,7 +52,9 @@ export default function DashboardListItem({ dashboard, onRename, onRemove }) {
             required
             autoFocus
           />
-          <button type="submit" className="button" disabled={busy}>Save</button>
+          <button type="submit" className="button" disabled={busy}>
+            Save
+          </button>
           <button type="button" className="link-button" onClick={cancelEditing} disabled={busy}>
             Cancel
           </button>
@@ -89,7 +94,11 @@ export default function DashboardListItem({ dashboard, onRename, onRemove }) {
           </div>
         </>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </li>
   );
 }

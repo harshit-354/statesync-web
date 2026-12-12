@@ -39,6 +39,15 @@ export class ApiError extends Error {
   }
 }
 
+// For a failed reply that didn't come from our API, so it has no message to show.
+// The usual case: the API is down, and the proxy in front of it (Vite in
+// development) answers with an empty 500.
+function describeStatus(status) {
+  return status >= 500
+    ? 'The server is not responding. Please try again in a moment.'
+    : `The server sent an unexpected reply (status ${status})`;
+}
+
 export async function api(path, { method = 'GET', body } = {}) {
   // Also stops requests that would work, such as to localhost without Wi-Fi, so
   // real and simulated offline behave the same.
@@ -74,15 +83,20 @@ export async function api(path, { method = 'GET', body } = {}) {
       window.dispatchEvent(new Event('auth:expired'));
     }
 
-    // The server always sends { error: { code, message, details? } }.
-    // Fall back to the HTTP status in case something else (a proxy) answered.
+    // Our API always sends { error: { code, message, details? } }.
     const err = data?.error;
     throw new ApiError(
       res.status,
       err?.code || 'HTTP_ERROR',
-      err?.message || `Request failed with status ${res.status}`,
+      err?.message || describeStatus(res.status),
       err?.details,
     );
+  }
+
+  // A success without JSON isn't from our API either, such as a host that answers
+  // unknown URLs with index.html. Say so here instead of crashing in a component.
+  if (data === null && res.status !== 204) {
+    throw new ApiError(res.status, 'BAD_RESPONSE', describeStatus(res.status));
   }
 
   return data;

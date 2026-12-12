@@ -1,6 +1,11 @@
 import FormField from '../FormField.jsx';
 
-const TYPE_LABELS = { kpi: 'KPI (latest value)', bar: 'Bar chart', line: 'Line chart', table: 'Table' };
+const TYPE_LABELS = {
+  kpi: 'KPI (latest value)',
+  bar: 'Bar chart',
+  line: 'Line chart',
+  table: 'Table',
+};
 
 // Every keystroke goes straight into the draft, so there is no separate
 // "apply" step and nothing typed here can be forgotten.
@@ -24,7 +29,9 @@ export default function WidgetEditor({ widget, fields, onChange }) {
           onChange={(event) => onChange({ type: event.target.value })}
         >
           {Object.entries(TYPE_LABELS).map(([type, label]) => (
-            <option key={type} value={type}>{label}</option>
+            <option key={type} value={type}>
+              {label}
+            </option>
           ))}
         </select>
       </div>
@@ -36,7 +43,9 @@ export default function WidgetEditor({ widget, fields, onChange }) {
           onChange={(event) => onChange({ field: event.target.value })}
         >
           {fields.map((field) => (
-            <option key={field.key} value={field.key}>{field.label}</option>
+            <option key={field.key} value={field.key}>
+              {field.label}
+            </option>
           ))}
         </select>
       </div>

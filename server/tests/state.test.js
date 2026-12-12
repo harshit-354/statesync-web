@@ -177,7 +177,11 @@ describe('state access and validation', () => {
     ['a negative baseVersion', 'baseVersion', { baseVersion: -1 }],
     ['a step that does not exist', 'workflowStep', { workflowStep: 4 }],
     ['a route to another site', 'route', { route: 'https://example.com' }],
-    ['two widgets with the same id', 'draft.widgets', { draft: { datasetKey: null, widgets: [widget, widget] } }],
+    [
+      'two widgets with the same id',
+      'draft.widgets',
+      { draft: { datasetKey: null, widgets: [widget, widget] } },
+    ],
   ])('returns 400 for %s', async (_case, field, changes) => {
     const res = await ada('put', path, { ...state, baseVersion: 0, ...changes });
 

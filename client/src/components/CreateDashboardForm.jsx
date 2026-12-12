@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isBlank } from '../utils/validation.js';
 
 export default function CreateDashboardForm({ onCreate }) {
   const [name, setName] = useState('');
@@ -7,6 +8,9 @@ export default function CreateDashboardForm({ onCreate }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    // "required" on the input accepts spaces.
+    if (isBlank(name)) return setError('Name is required');
+
     setError(null);
     setCreating(true);
     try {
@@ -33,7 +37,11 @@ export default function CreateDashboardForm({ onCreate }) {
       <button type="submit" className="button" disabled={creating}>
         {creating ? 'Creating…' : 'Create'}
       </button>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

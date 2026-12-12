@@ -60,3 +60,16 @@ Verified: 59 server + 49 client tests; tested cross-device restore and a 409 con
 - **Checked by the AI:** 60 server + 74 client tests, plus a scripted run in headless Chrome with two separate browser sessions (offline both ways, closed dashboard, resume, dismiss, both conflict choices, long page).
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_
+
+
+## Phase 7 — Hardening
+
+- **Tool:** Claude Code CLI.
+- **Asked for:** error cases, loading and empty states, client form validation, ESLint and Prettier, all tests, known limitations. Also: show the server's error message instead of "Request failed with status 500".
+- **Cause of "status 500":** the client already showed the API's messages. This text appeared when the API was down: the Vite proxy then answers with an empty 500, so there is no message to show. The client now says the server is not responding.
+- **Bugs found and fixed:** with the database down, every request waited 30 seconds and then gave a vague 500 (now a 503 with a clear message after 5 to 10 seconds); with the port in use, the server printed "API listening" and quit without an error; an unknown charset or encoding in a request gave a 500 instead of a 415; a name of only spaces was sent to the server.
+- **Decisions made:** the login and register forms show their own messages next to each field instead of the browser's popups; the server still checks everything again; ESLint uses only the recommended rules.
+- **Left alone:** `npm audit` reports issues that need major upgrades (Mongoose 9, Zod 4, Vitest), too risky this close to the deadline.
+- **Checked by the AI:** 63 server + 87 client tests, lint, build, and a scripted run in headless Chrome (forms, database down, API down).
+- **What I reviewed / changed:** _TODO_
+- **What I learned:** _TODO_

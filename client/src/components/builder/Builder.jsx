@@ -64,7 +64,9 @@ export default function Builder({ dashboard, datasets, remoteState }) {
       />
 
       {draft.datasetKey && !dataset && (
-        <p className="error">This dashboard's data is no longer available. Choose another dataset.</p>
+        <p className="error">
+          This dashboard's data is no longer available. Choose another dataset.
+        </p>
       )}
 
       {workflowStep === 1 && (

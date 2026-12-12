@@ -10,7 +10,9 @@ function getStatusMessage({ saving, hasBlankTitle, hasWidgets, hasChanges, isPub
       : 'Add at least one widget to publish.';
   }
   if (hasChanges) return 'You have changes that are not saved yet.';
-  return isPublished ? 'Everything is saved and published.' : 'Everything is saved. Not published yet.';
+  return isPublished
+    ? 'Everything is saved and published.'
+    : 'Everything is saved. Not published yet.';
 }
 
 export default function ReviewStep({ builder }) {
@@ -39,7 +41,11 @@ export default function ReviewStep({ builder }) {
           {getStatusMessage({ saving, hasBlankTitle, hasWidgets, hasChanges, isPublished })}
         </p>
       </div>
-      {saveError && <p className="error" role="alert">Couldn't save: {saveError}</p>}
+      {saveError && (
+        <p className="error" role="alert">
+          Couldn't save: {saveError}
+        </p>
+      )}
 
       {hasWidgets && <WidgetGrid widgets={widgets} datasetKey={datasetKey} />}
     </>

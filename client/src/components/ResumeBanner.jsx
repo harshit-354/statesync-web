@@ -32,10 +32,12 @@ export default function ResumeBanner({ userId }) {
     <aside className="resume-banner" role="status">
       <p>
         You were editing <strong>{latest.dashboardName}</strong> on {latest.deviceLabel},{' '}
-        {timeAgo(latest.updatedAt)}, at Step {latest.workflowStep}: {STEPS[latest.workflowStep - 1]},
-        with {formatUnsavedChanges(latest.unsavedChangeCount)}.
+        {timeAgo(latest.updatedAt)}, at Step {latest.workflowStep}: {STEPS[latest.workflowStep - 1]}
+        , with {formatUnsavedChanges(latest.unsavedChangeCount)}.
       </p>
-      <button type="button" className="button" onClick={handleResume}>Resume</button>
+      <button type="button" className="button" onClick={handleResume}>
+        Resume
+      </button>
       <button type="button" className="link-button" onClick={() => setDismissed(latest)}>
         Dismiss
       </button>

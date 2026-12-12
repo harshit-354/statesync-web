@@ -33,9 +33,7 @@ describe('validate middleware', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
-    expect(res.body.error.details).toEqual([
-      expect.objectContaining({ path: 'body.name' }),
-    ]);
+    expect(res.body.error.details).toEqual([expect.objectContaining({ path: 'body.name' })]);
   });
 
   it('returns 400 INVALID_JSON for malformed JSON', async () => {
