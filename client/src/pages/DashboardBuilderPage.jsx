@@ -6,7 +6,9 @@ export default function DashboardBuilderPage() {
   const { id } = useParams();
   const dashboard = useFetch(`/dashboards/${encodeURIComponent(id)}`);
   const datasets = useFetch('/datasets');
-  const error = dashboard.error || datasets.error;
+  // Where the user was in this dashboard, possibly on another device.
+  const session = useFetch(`/state/${encodeURIComponent(id)}`);
+  const error = dashboard.error || datasets.error || session.error;
 
   // 400 means the id in the URL is malformed, so there is no such dashboard either.
   if ([400, 404].includes(dashboard.error?.status)) {
@@ -22,6 +24,7 @@ export default function DashboardBuilderPage() {
     const retry = () => {
       if (dashboard.error) dashboard.reload();
       if (datasets.error) datasets.reload();
+      if (session.error) session.reload();
     };
     return (
       <section>
@@ -32,10 +35,15 @@ export default function DashboardBuilderPage() {
     );
   }
 
-  if (!dashboard.data || !datasets.data) return <p className="muted">Loading…</p>;
+  if (!dashboard.data || !datasets.data || !session.data) return <p className="muted">Loading…</p>;
 
   // The key gives each dashboard its own fresh state if the URL changes to another one.
   return (
-    <Builder key={id} dashboard={dashboard.data.dashboard} datasets={datasets.data.datasets} />
+    <Builder
+      key={id}
+      dashboard={dashboard.data.dashboard}
+      datasets={datasets.data.datasets}
+      remoteState={session.data.state}
+    />
   );
 }

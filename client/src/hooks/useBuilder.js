@@ -6,8 +6,11 @@ import { createId } from '../utils/createId.js';
 
 // Holds two versions of the dashboard: "state.draft", which the user is editing,
 // and "saved", the last version the server confirmed.
-export function useBuilder(dashboard) {
-  const [state, dispatch] = useReducer(builderReducer, dashboard, createBuilderState);
+// "restored" is the working state to continue from, or null to start fresh.
+export function useBuilder(dashboard, restored) {
+  const [state, dispatch] = useReducer(builderReducer, dashboard, () =>
+    createBuilderState(dashboard, restored),
+  );
   const [saved, setSaved] = useState(dashboard);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);

@@ -1,5 +1,6 @@
 import { Dashboard } from '../models/Dashboard.js';
 import { Dataset } from '../models/Dataset.js';
+import { SessionState } from '../models/SessionState.js';
 import { AppError } from '../utils/AppError.js';
 
 // Every query below filters by owner, so someone else's dashboard looks exactly
@@ -58,6 +59,9 @@ export async function updateDashboard(req, res) {
 export async function deleteDashboard(req, res) {
   const dashboard = await Dashboard.findOneAndDelete(ownedBy(req));
   if (!dashboard) throw notFound();
+
+  // Otherwise "resume where you left off" could point to a deleted dashboard.
+  await SessionState.deleteMany({ dashboardId: dashboard._id });
 
   res.status(204).end();
 }

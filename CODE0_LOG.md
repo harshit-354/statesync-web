@@ -34,3 +34,17 @@ How AI tooling was used to build StateSync Web, phase by phase: what I asked for
 - **Fixed after an AI code review:** one wrong click on a dataset reset widget fields for good, so it now asks first; a published dashboard could be saved empty; the counter's tests didn't cover a changed type or field on its own; charts had no name for screen readers.
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_
+
+## Phase 5 — State sync
+
+- **Asked for:** SessionState model, PUT/GET with optimistic concurrency, `useStateSync` hook, localStorage-first capture, debounced sync, status pill, tests, and a line-by-line explanation.
+- **Decisions made:** the version check is part of the update filter, so check and write are one atomic step; the sync logic is plain JavaScript (`stateSync.js`) and the hook only connects it to React; only one request runs at a time; opening a dashboard without changing anything writes nothing; unsent local changes always win over the server copy when a dashboard opens.
+- **Beyond the spec:** a fifth status, "Sync failed", because calling a server error "Offline" would be wrong; deleting a dashboard also deletes its session state.
+- **Edge cases handled:** a write that arrived but whose reply was lost looks like a conflict with yourself, so it is resent; a late reply after leaving the page can't replace newer local changes; scroll isn't captured until the old position is restored, because charts load late.
+- **Known limitations:** two tabs in one browser count as one device, so the last write wins; "Conflict" can't be resolved in the UI until Phase 6.
+- **Checked by the AI:** automated tests, plus a scripted run in headless Chrome with two separate browser sessions (refresh, second device, conflict, offline, save).
+Tool: Claude Code CLI (Code0 allowance exhausted after Phase 4)
+Workflow: plan mode → reviewed plan → manually approved each edit
+Verified: 59 server + 49 client tests; tested cross-device restore and a 409 conflict with two browser windows (screenshots)
+- **What I reviewed / changed:** _TODO_
+- **What I learned:** _TODO_
