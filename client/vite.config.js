@@ -8,7 +8,7 @@ export default defineConfig({
     // In dev, forward /api to the Express server. The browser sees one
     // origin, so the client can use relative URLs and no CORS is involved.
     proxy: {
-      '/api': 'http://localhost:5000',
+      '/api': 'http://localhost:5050',
     },
   },
 });
