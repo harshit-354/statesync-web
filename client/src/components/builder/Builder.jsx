@@ -11,6 +11,17 @@ export default function Builder({ dashboard, datasets }) {
   // Undefined until step 1 is done, or if the saved dataset no longer exists.
   const dataset = datasets.find((item) => item.key === draft.datasetKey);
 
+  function handleChooseDataset(nextDataset) {
+    const fieldKeys = nextDataset.fields.map((field) => field.key);
+    const resetCount = draft.widgets.filter((widget) => !fieldKeys.includes(widget.field)).length;
+
+    // Choosing the old dataset again wouldn't bring these fields back, so ask first.
+    const question = `${nextDataset.name} doesn't have the fields used by ${resetCount} of your widgets. Switch, and show "${nextDataset.fields[0].label}" in them instead?`;
+    if (resetCount > 0 && !window.confirm(question)) return;
+
+    builder.chooseDataset(nextDataset);
+  }
+
   return (
     <section>
       <header className="builder-header">
@@ -30,11 +41,15 @@ export default function Builder({ dashboard, datasets }) {
         onStepChange={builder.goToStep}
       />
 
+      {draft.datasetKey && !dataset && (
+        <p className="error">This dashboard's data is no longer available. Choose another dataset.</p>
+      )}
+
       {workflowStep === 1 && (
         <DatasetStep
           datasets={datasets}
           selectedKey={dataset?.key}
-          onChoose={builder.chooseDataset}
+          onChoose={handleChooseDataset}
           onNext={() => builder.goToStep(2)}
         />
       )}

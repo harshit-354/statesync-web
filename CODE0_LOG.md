@@ -31,5 +31,6 @@ How AI tooling was used to build StateSync Web, phase by phase: what I asked for
 
 - **Asked for:** 3-step builder, adding, editing, ordering and removing widgets, Recharts previews, Save and Publish, and an unsaved-change counter.
 - **Decisions made:** all edits go through one pure reducer, whose state is the shape Phase 5 will sync; the counter compares the draft with the saved dashboard instead of counting clicks; changing the dataset keeps the widgets and replaces only fields that no longer exist; a KPI shows the latest month.
+- **Fixed after an AI code review:** one wrong click on a dataset reset widget fields for good, so it now asks first; a published dashboard could be saved empty; the counter's tests didn't cover a changed type or field on its own; charts had no name for screen readers.
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_

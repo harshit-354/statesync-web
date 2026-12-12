@@ -37,7 +37,10 @@ export function useBuilder(dashboard) {
     saveError,
     unsavedChangeCount: countUnsavedChanges(state.draft, saved),
 
-    goToStep: (step) => dispatch({ type: 'stepChanged', step }),
+    goToStep: (step) => {
+      setSaveError(null); // An old error would be misleading after more edits.
+      dispatch({ type: 'stepChanged', step });
+    },
     chooseDataset: (dataset) => dispatch({ type: 'datasetChosen', dataset }),
     addWidget: (field) =>
       dispatch({

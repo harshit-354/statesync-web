@@ -13,7 +13,7 @@ import {
 const formatNumber = (value) => value.toLocaleString();
 const compactNumber = new Intl.NumberFormat(undefined, { notation: 'compact' });
 // Long axis labels such as 80,000 would squeeze the chart, so show 80K.
-const formatTick = (value) => (value >= 10_000 ? compactNumber.format(value) : formatNumber(value));
+const formatTick = (value) => (value >= 1_000 ? compactNumber.format(value) : formatNumber(value));
 
 // Draws one widget from the dataset's rows.
 export default function WidgetChart({ widget, dataset }) {
@@ -61,7 +61,8 @@ export default function WidgetChart({ widget, dataset }) {
     <>
       <p className="muted">{fieldLabel}</p>
       <ResponsiveContainer width="100%" height={220}>
-        <Chart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        {/* title is the name a screen reader announces for the chart. */}
+        <Chart title={`${widget.title}: ${fieldLabel}`} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey={labelField} tickLine={false} stroke="var(--muted)" fontSize={12} />
           <YAxis
