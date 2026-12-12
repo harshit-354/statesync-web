@@ -10,12 +10,27 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn());
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
 
 describe('api', () => {
   it('returns the data of a successful reply', async () => {
     replyWith('{"dashboards":[]}', 200);
     await expect(api('/dashboards')).resolves.toEqual({ dashboards: [] });
+  });
+
+  it('calls the API at VITE_API_URL', async () => {
+    // Read once when the file loads, so load it again with the variable set.
+    vi.stubEnv('VITE_API_URL', 'https://api.example.com');
+    vi.resetModules();
+    const { api: productionApi } = await import('./api.js');
+    replyWith('{}', 200);
+
+    await productionApi('/dashboards');
+    expect(fetch).toHaveBeenCalledWith('https://api.example.com/api/dashboards', expect.anything());
   });
 
   it('returns null for 204 No Content', async () => {

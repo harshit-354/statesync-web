@@ -73,3 +73,12 @@ Verified: 59 server + 49 client tests; tested cross-device restore and a 409 con
 - **Checked by the AI:** 63 server + 87 client tests, lint, build, and a scripted run in headless Chrome (forms, database down, API down).
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_
+
+## Phase 8 — Docs and deployment prep
+
+- **Tool:** Claude Code CLI.
+- **Asked for:** README for a reviewer, deployment prep for Atlas, Render and Vercel, `DEPLOY.md`, a screenshots folder. Not asked to deploy.
+- **Decisions made:** the client reads the API's address from `VITE_API_URL` and keeps relative URLs when it is unset; Render builds from the repo root, because the only lockfile is there; Node is pinned to 24.x, the version the tests run on.
+- **Checked by the AI:** 63 server + 88 client tests, lint, build, and the Render commands in a clean copy of the repo with a temporary database (seed, health check, CORS preflight). Nothing was deployed.
+- **What I reviewed / changed:** _TODO_
+- **What I learned:** _TODO_

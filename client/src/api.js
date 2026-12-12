@@ -4,6 +4,11 @@ import { isOnline } from './utils/connection.js';
 // and error parsing live in one place and components only deal with data
 // or an ApiError.
 
+// Where the API runs, such as https://my-api.onrender.com. Vite puts the value in
+// the bundle at build time. Empty in development: the request then goes to the
+// page's own origin, and the Vite proxy forwards it.
+const API_URL = import.meta.env.VITE_API_URL ?? '';
+
 const TOKEN_KEY = 'token';
 const USER_KEY = 'user';
 
@@ -60,7 +65,7 @@ export async function api(path, { method = 'GET', body } = {}) {
 
   let res;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${API_URL}/api${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
