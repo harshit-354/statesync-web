@@ -5,7 +5,8 @@ node_modules/
 
 # Secrets — only .env.example is committed
 .env
-.env.local
+.env.*
+!.env.example
 
 # Build / test output
 dist/

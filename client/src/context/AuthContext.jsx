@@ -9,9 +9,15 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(getSavedUser);
 
   useEffect(() => {
-    const handleExpired = () => setUser(null);
-    window.addEventListener('auth:expired', handleExpired);
-    return () => window.removeEventListener('auth:expired', handleExpired);
+    const syncUser = () => setUser(getSavedUser());
+    window.addEventListener('auth:expired', syncUser);
+    // "storage" fires when another tab logs in or out. Tabs share one token, so
+    // without this a tab could show one user while acting as another.
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('auth:expired', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, []);
 
   // Check the saved session with the server once, when the app loads.

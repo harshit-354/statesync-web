@@ -10,8 +10,9 @@ if (nodeEnv !== 'test' && !process.env.MONGO_URI) {
 
 // No fallback value: a default secret in the code would let anyone who reads
 // the repo sign a valid token for any user.
-if (!process.env.JWT_SECRET) {
-  throw new Error('JWT_SECRET is not set. Add a long random string to server/.env.');
+// A short one could be guessed offline from a single token.
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET must be at least 32 characters. See server/.env.example.');
 }
 
 export const config = Object.freeze({

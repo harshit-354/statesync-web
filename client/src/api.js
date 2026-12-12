@@ -59,9 +59,10 @@ export async function api(path, { method = 'GET', body } = {}) {
   const data = res.status === 204 ? null : await res.json().catch(() => null);
 
   if (!res.ok) {
-    // The server rejected our token, so log out. Compare with the current token
-    // first: a slow reply to an old request must not end a newer session.
-    if (res.status === 401 && token && token === getToken()) {
+    // The server rejected our token, so log out. Check the code, because a wrong
+    // password is also a 401. Compare with the current token, because a slow
+    // reply to an old request must not end a newer session.
+    if (data?.error?.code === 'UNAUTHORIZED' && token && token === getToken()) {
       clearSession();
       // This file is not a React component, so tell AuthContext with an event.
       window.dispatchEvent(new Event('auth:expired'));
