@@ -17,6 +17,13 @@ describe('builderReducer', () => {
     });
   });
 
+  it('continues from a restored state, without its sync fields', () => {
+    const working = { workflowStep: 2, selectedWidgetId: 'a', draft: { datasetKey: 'sales', widgets: [a] } };
+    const dashboard = { datasetKey: null, widgets: [] };
+
+    expect(createBuilderState(dashboard, { ...working, version: 4, scrollY: 90 })).toEqual(working);
+  });
+
   it('changes step without touching the draft', () => {
     const next = builderReducer(start, { type: 'stepChanged', step: 2 });
 

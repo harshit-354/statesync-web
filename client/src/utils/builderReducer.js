@@ -1,6 +1,12 @@
-// The builder's whole working state, in the shape Phase 5 will sync:
+// The builder's whole working state, which useStateSync saves:
 // { workflowStep, selectedWidgetId, draft: { datasetKey, widgets } }
-export function createBuilderState(dashboard) {
+// "restored" is an earlier working state to continue from, or null.
+export function createBuilderState(dashboard, restored = null) {
+  if (restored) {
+    const { workflowStep, selectedWidgetId, draft } = restored;
+    return { workflowStep, selectedWidgetId, draft };
+  }
+
   return {
     workflowStep: 1,
     selectedWidgetId: null,

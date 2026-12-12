@@ -1,15 +1,28 @@
+import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useBuilder } from '../../hooks/useBuilder.js';
+import { useStateSync } from '../../hooks/useStateSync.js';
+import { chooseStartState, readLocalState } from '../../utils/localState.js';
 import ArrangeStep from './ArrangeStep.jsx';
 import DatasetStep from './DatasetStep.jsx';
 import ReviewStep from './ReviewStep.jsx';
 import Stepper from './Stepper.jsx';
+import SyncStatus from './SyncStatus.jsx';
 
-export default function Builder({ dashboard, datasets }) {
-  const builder = useBuilder(dashboard);
+export default function Builder({ dashboard, datasets, remoteState }) {
+  const { user } = useAuth();
+  // Decided once, when the page opens. Later changes come from the user.
+  const [start] = useState(() =>
+    chooseStartState(readLocalState(user.id, dashboard.id), remoteState),
+  );
+  const builder = useBuilder(dashboard, start.state);
   const { state, saved, unsavedChangeCount } = builder;
-  const { workflowStep, draft } = state;
+  const syncStatus = useStateSync(dashboard.id, start, { ...state, unsavedChangeCount });
+  const { draft } = state;
   // Undefined until step 1 is done, or if the saved dataset no longer exists.
   const dataset = datasets.find((item) => item.key === draft.datasetKey);
+  // A restored step 2 or 3 can't be shown if its dataset is gone.
+  const workflowStep = dataset ? state.workflowStep : 1;
 
   function handleChooseDataset(nextDataset) {
     const fieldKeys = nextDataset.fields.map((field) => field.key);
@@ -33,6 +46,7 @@ export default function Builder({ dashboard, datasets }) {
             ? 'No unsaved changes'
             : `${unsavedChangeCount} unsaved ${unsavedChangeCount === 1 ? 'change' : 'changes'}`}
         </p>
+        <SyncStatus status={syncStatus} />
       </header>
 
       <Stepper
