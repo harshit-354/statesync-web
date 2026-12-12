@@ -3,6 +3,29 @@
 // or an ApiError.
 
 const TOKEN_KEY = 'token';
+const USER_KEY = 'user';
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+
+// The user is stored next to the token so a refresh while offline still knows
+// who is logged in. It is for display only: the server trusts just the token.
+export function getSavedUser() {
+  try {
+    return getToken() ? JSON.parse(localStorage.getItem(USER_KEY)) : null;
+  } catch {
+    return null; // Damaged JSON: treat as logged out instead of crashing.
+  }
+}
+
+export function saveSession(token, user) {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function clearSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
 
 export class ApiError extends Error {
   constructor(status, code, message, details) {
