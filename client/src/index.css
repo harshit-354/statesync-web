@@ -143,6 +143,79 @@ a {
   font-size: 0.9rem;
 }
 
+.link-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.link-button.danger {
+  color: var(--error);
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.inline-form input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+/* Errors take a full row below the form or list item. */
+.inline-form .error,
+.dashboard-item > .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.dashboard-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* min-width lets a long name wrap instead of stretching the row. */
+.dashboard-info {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-info p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.dashboard-name {
+  font-weight: 600;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 1rem;
+}
+
 /* Tablet and below: tighter padding so content keeps its width. */
 @media (max-width: 820px) {
   .app-header,

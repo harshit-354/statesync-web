@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api.js';
+import { useAuth } from '../context/AuthContext.jsx';
+
+// Loads the user's dashboards and keeps the list in step with each change.
+// create, rename and remove throw on failure, so the component that called
+// them can show the error next to the right form or row.
+export function useDashboards() {
+  const { user } = useAuth();
+  const [dashboards, setDashboards] = useState(null); // null = still loading
+  const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+
+  // Runs again if another tab logs in as someone else, so this page never
+  // keeps showing the previous user's dashboards.
+  useEffect(() => {
+    let ignore = false;
+    setDashboards(null);
+    setError(null);
+
+    api('/dashboards')
+      .then((data) => !ignore && setDashboards(data.dashboards))
+      .catch((err) => !ignore && setError(err));
+
+    // A slow reply to an old request must not replace a newer one.
+    return () => {
+      ignore = true;
+    };
+  }, [user.id, attempt]);
+
+  async function create(name) {
+    const { dashboard } = await api('/dashboards', { method: 'POST', body: { name } });
+    setDashboards((list) => [dashboard, ...list]);
+  }
+
+  async function rename(id, name) {
+    const { dashboard } = await api(`/dashboards/${id}`, { method: 'PATCH', body: { name } });
+    // It is now the most recently updated, so it goes first, as on the server.
+    setDashboards((list) => [dashboard, ...list.filter((item) => item.id !== id)]);
+  }
+
+  async function remove(id) {
+    await api(`/dashboards/${id}`, { method: 'DELETE' });
+    setDashboards((list) => list.filter((item) => item.id !== id));
+  }
+
+  const reload = () => setAttempt((count) => count + 1);
+
+  return { dashboards, error, create, rename, remove, reload };
+}
