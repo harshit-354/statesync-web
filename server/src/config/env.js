@@ -10,7 +10,8 @@ if (nodeEnv !== 'test' && !process.env.MONGO_URI) {
 
 export const config = Object.freeze({
   nodeEnv,
-  port: Number(process.env.PORT) || 5000,
+  // Not 5000: macOS AirPlay Receiver already listens there.
+  port: Number(process.env.PORT) || 5050,
   mongoUri: process.env.MONGO_URI,
   // Required from Phase 2 (auth), when JWTs are signed.
   jwtSecret: process.env.JWT_SECRET,

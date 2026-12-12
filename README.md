@@ -11,7 +11,7 @@ Requires Node 20+ and a MongoDB connection string (local or Atlas).
 ```bash
 npm install                              # installs root, client and server (npm workspaces)
 cp server/.env.example server/.env       # then fill in MONGO_URI and JWT_SECRET
-npm run dev                              # server on :5000, client on :5173
+npm run dev                              # server on :5050, client on :5173
 ```
 
 - `npm test`: server tests (Jest + Supertest)
