@@ -12,5 +12,7 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  return <Outlet />;
+  // If another tab logs in as someone else, the new key makes React rebuild the
+  // page from scratch, so nothing from the previous user stays on screen.
+  return <Outlet key={user.id} />;
 }

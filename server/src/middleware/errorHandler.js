@@ -19,6 +19,11 @@ export function errorHandler(err, req, res, next) {
     return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' } });
   }
 
+  // The router throws this for a badly encoded id in the URL, such as "%E0%A4%A".
+  if (err instanceof URIError) {
+    return res.status(400).json({ error: { code: 'INVALID_URL', message: 'The URL is not valid' } });
+  }
+
   // Anything else is a bug: log the details, but never leak them to the client.
   console.error(err);
   return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' } });

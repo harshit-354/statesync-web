@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { useAuth } from '../context/AuthContext.jsx';
 
 // Loads the user's dashboards and keeps the list in step with each change.
 // create, rename and remove throw on failure, so the component that called
 // them can show the error next to the right form or row.
 export function useDashboards() {
-  const { user } = useAuth();
   const [dashboards, setDashboards] = useState(null); // null = still loading
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
-  // Runs again if another tab logs in as someone else, so this page never
-  // keeps showing the previous user's dashboards.
+  // Runs on load, and again each time reload() changes "attempt".
   useEffect(() => {
     let ignore = false;
     setDashboards(null);
@@ -26,7 +23,7 @@ export function useDashboards() {
     return () => {
       ignore = true;
     };
-  }, [user.id, attempt]);
+  }, [attempt]);
 
   async function create(name) {
     const { dashboard } = await api('/dashboards', { method: 'POST', body: { name } });
@@ -40,7 +37,12 @@ export function useDashboards() {
   }
 
   async function remove(id) {
-    await api(`/dashboards/${id}`, { method: 'DELETE' });
+    try {
+      await api(`/dashboards/${id}`, { method: 'DELETE' });
+    } catch (err) {
+      // Already deleted on another device: the result is what the user wanted.
+      if (err.code !== 'DASHBOARD_NOT_FOUND') throw err;
+    }
     setDashboards((list) => list.filter((item) => item.id !== id));
   }
 

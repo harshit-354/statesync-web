@@ -121,11 +121,18 @@ describe('dashboard ownership', () => {
 
 describe('dashboard validation', () => {
   it('returns 400 for a malformed id', async () => {
-    for (const method of ['get', 'delete']) {
-      const res = await ada(method, '/dashboards/not-an-id');
+    for (const method of ['get', 'patch', 'delete']) {
+      const res = await ada(method, '/dashboards/not-an-id', { name: 'Valid name' });
       expect(res.status).toBe(400);
       expect(res.body.error.details[0].path).toBe('params.id');
     }
+  });
+
+  it('returns 400 for an id that is not valid URL encoding', async () => {
+    const res = await ada('get', '/dashboards/%E0%A4%A');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('INVALID_URL');
   });
 
   it('returns 400 for an empty name', async () => {

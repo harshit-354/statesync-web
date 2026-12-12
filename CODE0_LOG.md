@@ -17,3 +17,12 @@ How AI tooling was used to build StateSync Web, phase by phase: what I asked for
 - **Fixed after an AI security review:** the example JWT secret was usable as a real one; tabs could show a different user than the one logged in; a wrong password could end a session opened in another tab; startup didn't wait for the unique email index.
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_
+
+## Phase 3 — Dashboards and datasets
+
+- **Asked for:** Dashboard and dataset models, CRUD API with ownership checks, dataset seed script, dashboard list page, tests.
+- **Decisions made:** someone else's dashboard returns 404 (a 403 would reveal it exists), PATCH updates only the fields sent in one atomic operation, datasets live in MongoDB and are loaded with `npm run seed`, sample data uses fixed numbers.
+- **Fixed after an AI code review:** a badly encoded id in the URL gave a 500; a dashboard already deleted on another device couldn't be removed from the list; switching account in another tab could mix two users' lists.
+- **Left for Phase 4:** the API doesn't check that a widget's field belongs to the chosen dataset, so the builder must handle widgets when the dataset changes.
+- **What I reviewed / changed:** _TODO_
+- **What I learned:** _TODO_

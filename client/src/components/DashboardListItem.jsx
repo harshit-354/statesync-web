@@ -67,10 +67,23 @@ export default function DashboardListItem({ dashboard, onRename, onRemove }) {
             </p>
           </div>
           <div className="dashboard-actions">
-            <button type="button" className="link-button" onClick={() => setEditing(true)} disabled={busy}>
+            {/* The labels tell screen reader users which row a button belongs to. */}
+            <button
+              type="button"
+              className="link-button"
+              aria-label={`Rename ${dashboard.name}`}
+              onClick={() => setEditing(true)}
+              disabled={busy}
+            >
               Rename
             </button>
-            <button type="button" className="link-button danger" onClick={handleDelete} disabled={busy}>
+            <button
+              type="button"
+              className="link-button danger"
+              aria-label={`Delete ${dashboard.name}`}
+              onClick={handleDelete}
+              disabled={busy}
+            >
               Delete
             </button>
           </div>

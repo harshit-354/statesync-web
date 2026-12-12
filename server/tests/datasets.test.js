@@ -16,10 +16,13 @@ afterEach(clearTestDB);
 afterAll(stopTestDB);
 
 describe('seedDatasets', () => {
-  it('can run again without creating duplicates', async () => {
+  it('can run again: it updates the datasets without duplicating them', async () => {
+    await Dataset.updateOne({ key: 'sales' }, { name: 'Out of date' });
+
     await seedDatasets();
 
     expect(await Dataset.countDocuments()).toBe(3);
+    expect((await Dataset.findOne({ key: 'sales' })).name).toBe('Sales');
   });
 
   it('gives every row a number for each field and a label', async () => {
