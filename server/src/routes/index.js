@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
+import dashboardRoutes from './dashboard.routes.js';
 import datasetRoutes from './dataset.routes.js';
 import healthRoutes from './health.routes.js';
 
@@ -7,6 +8,7 @@ import healthRoutes from './health.routes.js';
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/dashboards', dashboardRoutes);
 router.use('/datasets', datasetRoutes);
 router.use('/health', healthRoutes);
 
