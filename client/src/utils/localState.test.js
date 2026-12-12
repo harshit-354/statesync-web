@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { chooseStartState } from './localState.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { chooseStartState, isNewerElsewhere, listPendingStates } from './localState.js';
 
 const local = { state: { workflowStep: 2 }, baseVersion: 3, pending: false };
 const unsent = { ...local, pending: true };
@@ -17,5 +17,37 @@ describe('chooseStartState', () => {
     ['unsent, server newer: keep local, so the next write conflicts', unsent, remote(4), unsent],
   ])('%s', (_case, localRecord, remoteState, expected) => {
     expect(chooseStartState(localRecord, remoteState)).toEqual(expected);
+  });
+});
+
+describe('listPendingStates', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("lists only this user's readable records with unsent changes", () => {
+    const items = [
+      ['state:u1:a', JSON.stringify(unsent)],
+      ['state:u1:b', JSON.stringify(local)],
+      ['state:u1:c', '{damaged'],
+      ['state:u2:d', JSON.stringify(unsent)],
+      ['token', 'abc'],
+    ];
+    vi.stubGlobal('localStorage', {
+      length: items.length,
+      key: (index) => items[index][0],
+      getItem: (key) => new Map(items).get(key) ?? null,
+    });
+
+    expect(listPendingStates('u1')).toEqual([{ dashboardId: 'a', record: unsent }]);
+  });
+});
+
+describe('isNewerElsewhere', () => {
+  it.each([
+    ['another device, newer', 'other', 4, local, true],
+    ['another device, never opened here', 'other', 1, null, true],
+    ['another device, already seen', 'other', 3, local, false],
+    ['this device', 'mine', 4, local, false],
+  ])('%s', (_case, deviceId, version, localRecord, expected) => {
+    expect(isNewerElsewhere({ deviceId, version }, localRecord, 'mine')).toBe(expected);
   });
 });

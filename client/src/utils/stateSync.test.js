@@ -2,13 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api.js';
 import { getDeviceId } from './device.js';
 import { readLocalState, writeLocalState } from './localState.js';
-import { createStateSync, SYNC_DELAY_MS } from './stateSync.js';
+import { createStateSync, flushPending, SYNC_DELAY_MS } from './stateSync.js';
 
 vi.mock('../api.js', () => ({ api: vi.fn() }));
 
 const opened = { workflowStep: 1, scrollY: 0 };
 
 let onStatus;
+let onConflict;
 
 const openPage = (options) =>
   createStateSync({
@@ -18,6 +19,7 @@ const openPage = (options) =>
     baseVersion: 0,
     pending: false,
     onStatus,
+    onConflict,
     ...options,
   });
 
@@ -46,10 +48,13 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', {
     getItem: (key) => items.get(key) ?? null,
     setItem: (key, value) => items.set(key, value),
+    key: (index) => [...items.keys()][index],
+    get length() { return items.size; },
   });
-  vi.stubGlobal('navigator', { userAgent: 'Chrome Windows', maxTouchPoints: 0 });
+  vi.stubGlobal('navigator', { userAgent: 'Chrome Windows', maxTouchPoints: 0, onLine: true });
   api.mockReset();
   onStatus = vi.fn();
+  onConflict = vi.fn();
 });
 
 afterEach(() => {
@@ -70,9 +75,15 @@ describe('createStateSync', () => {
 
   it('saves locally at once and to the server after the delay', async () => {
     api.mockResolvedValueOnce(stored(1));
+    const updatedAt = new Date().toISOString();
     openPage().capture({ workflowStep: 2 });
 
-    expect(local()).toEqual({ state: { workflowStep: 2, scrollY: 0 }, baseVersion: 0, pending: true });
+    expect(local()).toEqual({
+      state: { workflowStep: 2, scrollY: 0 },
+      baseVersion: 0,
+      pending: true,
+      updatedAt,
+    });
     await wait(SYNC_DELAY_MS - 1);
     expect(api).not.toHaveBeenCalled();
 
@@ -193,5 +204,139 @@ describe('createStateSync', () => {
     await wait();
 
     expect(local()).toEqual(newer);
+  });
+});
+
+describe('offline', () => {
+  const setOnline = (value) => { navigator.onLine = value; };
+
+  it('sends nothing while offline, then only the latest state on reconnect', async () => {
+    api.mockResolvedValueOnce(stored(1));
+    const sync = openPage();
+    setOnline(false);
+    sync.checkConnection();
+    for (const workflowStep of [2, 3]) {
+      sync.capture({ workflowStep });
+      await wait();
+    }
+
+    expect(api).not.toHaveBeenCalled();
+    expect(onStatus.mock.calls.every(([status]) => status === 'offline')).toBe(true);
+    expect(local()).toMatchObject({ state: { workflowStep: 3 }, pending: true });
+
+    setOnline(true);
+    sync.checkConnection();
+    await wait(0); // No edit, reload or delay needed.
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(sentBody(0)).toMatchObject({ workflowStep: 3, baseVersion: 0 });
+    expect(local()).toMatchObject({ baseVersion: 1, pending: false });
+    expect(onStatus).toHaveBeenLastCalledWith('synced');
+  });
+
+  it('retries when the connection returns before the old request has failed', async () => {
+    let fail;
+    api
+      .mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }))
+      .mockResolvedValueOnce(stored(1));
+    const sync = openPage();
+    sync.capture({ workflowStep: 2 });
+    await wait();
+
+    sync.checkConnection();
+    fail(Object.assign(new Error('Failed'), { status: 0 }));
+    await wait();
+
+    expect(api).toHaveBeenCalledTimes(2);
+    expect(local()).toMatchObject({ pending: false });
+  });
+
+  it('sends nothing on reconnect when nothing changed', async () => {
+    openPage().checkConnection();
+    await wait();
+
+    expect(api).not.toHaveBeenCalled();
+    expect(onStatus.mock.calls).toEqual([['synced']]);
+  });
+});
+
+describe('resolving a conflict', () => {
+  async function openConflict() {
+    api.mockRejectedValueOnce(conflictWith('other-device', 7));
+    const sync = openPage({ baseVersion: 3 });
+    sync.capture({ workflowStep: 2 });
+    await wait();
+    return sync;
+  }
+
+  it('reports both versions', async () => {
+    await openConflict();
+
+    expect(onConflict).toHaveBeenCalledWith({
+      local: {
+        workflowStep: 2,
+        scrollY: 0,
+        deviceLabel: 'Chrome on Windows',
+        updatedAt: local().updatedAt,
+      },
+      remote: { deviceId: 'other-device', version: 7 },
+    });
+  });
+
+  it("keeps this device's version, to be sent on top of the server's", async () => {
+    const sync = await openConflict();
+    sync.resolveConflict('local');
+    sync.capture({ scrollY: 99 }); // The old page must not touch the choice.
+    sync.stop();
+
+    expect(local()).toMatchObject({
+      state: { workflowStep: 2, scrollY: 0 },
+      baseVersion: 7,
+      pending: true,
+    });
+    expect(api).toHaveBeenCalledTimes(1); // The reloaded page sends it.
+  });
+
+  it("uses the other device's version, with nothing left to send", async () => {
+    const sync = await openConflict();
+    sync.resolveConflict('remote');
+
+    expect(local()).toMatchObject({
+      state: { deviceId: 'other-device', version: 7 },
+      baseVersion: 7,
+      pending: false,
+    });
+  });
+});
+
+describe('flushPending', () => {
+  const save = (dashboardId, pending = true) =>
+    writeLocalState('u1', dashboardId, {
+      state: { ...opened, route: `/dashboards/${dashboardId}` },
+      baseVersion: 3,
+      pending,
+    });
+
+  beforeEach(() => vi.stubGlobal('window', { location: { pathname: '/dashboards/open' } }));
+
+  it('sends unsent changes of dashboards that are not open', async () => {
+    api.mockResolvedValueOnce(stored(4));
+    save('d1');
+    save('open');
+    save('sent', false);
+    flushPending('u1');
+    await wait();
+
+    expect(api.mock.calls.map(([path]) => path)).toEqual(['/state/d1']);
+    expect(local()).toMatchObject({ baseVersion: 4, pending: false });
+  });
+
+  it('leaves a conflict for when the dashboard is opened', async () => {
+    api.mockRejectedValueOnce(conflictWith('other-device', 7));
+    save('d1');
+    flushPending('u1');
+    await wait();
+
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(local()).toMatchObject({ baseVersion: 3, pending: true });
   });
 });

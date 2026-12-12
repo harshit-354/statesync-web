@@ -25,7 +25,12 @@ const sendState = (res, state) => res.json({ state: state && toPublicState(state
 
 export async function getLatestState(req, res) {
   const state = await SessionState.findOne({ userId: req.userId }).sort({ updatedAt: -1 });
-  sendState(res, state);
+  // The client may be on any page, so it needs the name to say what to resume.
+  const dashboard = state && (await Dashboard.findById(state.dashboardId));
+  // A write that raced with a delete can leave a state without its dashboard.
+  if (!dashboard) return sendState(res, null);
+
+  res.json({ state: { ...toPublicState(state), dashboardName: dashboard.name } });
 }
 
 export async function getState(req, res) {
