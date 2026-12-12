@@ -54,7 +54,10 @@ export function builderReducer(state, action) {
 
     case 'widgetRemoved':
       return {
-        ...withWidgets(state, draft.widgets.filter((widget) => widget.id !== action.id)),
+        ...withWidgets(
+          state,
+          draft.widgets.filter((widget) => widget.id !== action.id),
+        ),
         selectedWidgetId: state.selectedWidgetId === action.id ? null : state.selectedWidgetId,
       };
 

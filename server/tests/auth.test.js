@@ -22,7 +22,11 @@ describe('POST /api/auth/register', () => {
     expect(res.status).toBe(201);
     expect(res.body.token).toEqual(expect.any(String));
     // toEqual also proves no extra field, such as passwordHash, is returned.
-    expect(res.body.user).toEqual({ id: expect.any(String), name: 'Ada', email: 'ada@example.com' });
+    expect(res.body.user).toEqual({
+      id: expect.any(String),
+      name: 'Ada',
+      email: 'ada@example.com',
+    });
   });
 
   it('stores a bcrypt hash, not the password', async () => {

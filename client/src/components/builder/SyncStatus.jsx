@@ -8,5 +8,9 @@ const LABELS = {
 
 // role="status" makes a screen reader announce it when it changes.
 export default function SyncStatus({ status }) {
-  return <span className={`sync-status ${status}`} role="status">{LABELS[status]}</span>;
+  return (
+    <span className={`sync-status ${status}`} role="status">
+      {LABELS[status]}
+    </span>
+  );
 }

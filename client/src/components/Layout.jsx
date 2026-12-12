@@ -11,7 +11,9 @@ export default function Layout() {
   return (
     <div className="app">
       <header className="app-header">
-        <NavLink to="/dashboards" className="brand">StateSync</NavLink>
+        <NavLink to="/dashboards" className="brand">
+          StateSync
+        </NavLink>
         <nav className="app-nav">
           {/* Also shown when logged out, or it couldn't be switched off there. */}
           <OfflineToggle />
@@ -19,7 +21,9 @@ export default function Layout() {
             <>
               <NavLink to="/dashboards">Dashboards</NavLink>
               <span className="muted user-name">{user.name}</span>
-              <button type="button" className="link-button" onClick={logout}>Log out</button>
+              <button type="button" className="link-button" onClick={logout}>
+                Log out
+              </button>
             </>
           ) : (
             <>

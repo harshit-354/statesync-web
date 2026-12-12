@@ -28,7 +28,9 @@ export default function WidgetChart({ widget, dataset }) {
     return (
       <>
         <p className="kpi-value">{formatNumber(latest[widget.field])}</p>
-        <p className="muted">{fieldLabel}, {latest[labelField]}</p>
+        <p className="muted">
+          {fieldLabel}, {latest[labelField]}
+        </p>
       </>
     );
   }
@@ -38,7 +40,9 @@ export default function WidgetChart({ widget, dataset }) {
       <table className="data-table">
         <thead>
           <tr>
-            <th scope="col" className="capitalize">{labelField}</th>
+            <th scope="col" className="capitalize">
+              {labelField}
+            </th>
             <th scope="col">{fieldLabel}</th>
           </tr>
         </thead>
@@ -62,7 +66,11 @@ export default function WidgetChart({ widget, dataset }) {
       <p className="muted">{fieldLabel}</p>
       <ResponsiveContainer width="100%" height={220}>
         {/* title is the name a screen reader announces for the chart. */}
-        <Chart title={`${widget.title}: ${fieldLabel}`} data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <Chart
+          title={`${widget.title}: ${fieldLabel}`}
+          data={rows}
+          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+        >
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey={labelField} tickLine={false} stroke="var(--muted)" fontSize={12} />
           <YAxis

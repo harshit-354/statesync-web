@@ -168,6 +168,12 @@ export function flushPending(userId) {
     // The same as leaving that page: send once, and never replace anything newer
     // in localStorage. After a conflict the record stays pending, so the user is
     // asked when they open the dashboard.
-    createStateSync({ userId, dashboardId, ...record, onStatus: ignore, onConflict: ignore }).stop();
+    createStateSync({
+      userId,
+      dashboardId,
+      ...record,
+      onStatus: ignore,
+      onConflict: ignore,
+    }).stop();
   }
 }

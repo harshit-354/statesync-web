@@ -37,7 +37,11 @@ const conflictWith = (deviceId, version) =>
 // A reply that arrives when the test says so.
 function holdReply() {
   let reply;
-  api.mockReturnValueOnce(new Promise((resolve) => { reply = resolve; }));
+  api.mockReturnValueOnce(
+    new Promise((resolve) => {
+      reply = resolve;
+    }),
+  );
   return (version) => reply(stored(version));
 }
 
@@ -49,7 +53,9 @@ beforeEach(() => {
     getItem: (key) => items.get(key) ?? null,
     setItem: (key, value) => items.set(key, value),
     key: (index) => [...items.keys()][index],
-    get length() { return items.size; },
+    get length() {
+      return items.size;
+    },
   });
   vi.stubGlobal('navigator', { userAgent: 'Chrome Windows', maxTouchPoints: 0, onLine: true });
   api.mockReset();
@@ -208,7 +214,9 @@ describe('createStateSync', () => {
 });
 
 describe('offline', () => {
-  const setOnline = (value) => { navigator.onLine = value; };
+  const setOnline = (value) => {
+    navigator.onLine = value;
+  };
 
   it('sends nothing while offline, then only the latest state on reconnect', async () => {
     api.mockResolvedValueOnce(stored(1));
@@ -236,7 +244,11 @@ describe('offline', () => {
   it('retries when the connection returns before the old request has failed', async () => {
     let fail;
     api
-      .mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }))
+      .mockReturnValueOnce(
+        new Promise((_, reject) => {
+          fail = reject;
+        }),
+      )
       .mockResolvedValueOnce(stored(1));
     const sync = openPage();
     sync.capture({ workflowStep: 2 });

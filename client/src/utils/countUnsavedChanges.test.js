@@ -18,7 +18,11 @@ describe('countUnsavedChanges', () => {
     ['a widget removed from the middle', { widgets: [a, c] }, 1],
     ['only the type edited', { widgets: [{ ...a, type: 'kpi' }, b, c] }, 1],
     ['only the field edited', { widgets: [{ ...a, field: 'orders' }, b, c] }, 1],
-    ['several fields of one widget edited', { widgets: [{ ...a, title: 'X', type: 'kpi' }, b, c] }, 1],
+    [
+      'several fields of one widget edited',
+      { widgets: [{ ...a, title: 'X', type: 'kpi' }, b, c] },
+      1,
+    ],
     ['two widgets edited', { widgets: [{ ...a, title: 'X' }, { ...b, title: 'Y' }, c] }, 2],
     ['a new order', { widgets: [b, a, c] }, 1],
     ['only spaces added around a title', { widgets: [{ ...a, title: ' Revenue ' }, b, c] }, 0],

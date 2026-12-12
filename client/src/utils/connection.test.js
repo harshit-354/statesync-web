@@ -37,7 +37,12 @@ it('stays offline when only the simulation ends', () => {
 
 it.each([
   ['simulated', () => setSimulatedOffline(true)],
-  ['real', () => { navigator.onLine = false; }],
+  [
+    'real',
+    () => {
+      navigator.onLine = false;
+    },
+  ],
 ])('fails every request the same way when %s offline', async (_case, goOffline) => {
   goOffline();
 

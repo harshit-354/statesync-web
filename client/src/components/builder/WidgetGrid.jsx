@@ -10,7 +10,9 @@ export default function WidgetGrid({ widgets, datasetKey }) {
     return (
       <p className="error" role="alert">
         Couldn't load the data: {error.message}{' '}
-        <button type="button" className="link-button" onClick={reload}>Try again</button>
+        <button type="button" className="link-button" onClick={reload}>
+          Try again
+        </button>
       </p>
     );
   }

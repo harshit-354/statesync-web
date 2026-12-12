@@ -18,7 +18,11 @@ describe('builderReducer', () => {
   });
 
   it('continues from a restored state, without its sync fields', () => {
-    const working = { workflowStep: 2, selectedWidgetId: 'a', draft: { datasetKey: 'sales', widgets: [a] } };
+    const working = {
+      workflowStep: 2,
+      selectedWidgetId: 'a',
+      draft: { datasetKey: 'sales', widgets: [a] },
+    };
     const dashboard = { datasetKey: null, widgets: [] };
 
     expect(createBuilderState(dashboard, { ...working, version: 4, scrollY: 90 })).toEqual(working);
@@ -51,7 +55,11 @@ describe('builderReducer', () => {
   });
 
   it('updates one widget without changing the previous state', () => {
-    const next = builderReducer(start, { type: 'widgetUpdated', id: 'b', changes: { title: 'New' } });
+    const next = builderReducer(start, {
+      type: 'widgetUpdated',
+      id: 'b',
+      changes: { title: 'New' },
+    });
 
     expect(next.draft.widgets).toEqual([a, { ...b, title: 'New' }, c]);
     expect(start.draft.widgets[1]).toEqual(b);
@@ -69,8 +77,16 @@ describe('builderReducer', () => {
   });
 
   it('moves a widget up and down', () => {
-    expect(ids(builderReducer(start, { type: 'widgetMoved', id: 'b', offset: -1 }))).toEqual(['b', 'a', 'c']);
-    expect(ids(builderReducer(start, { type: 'widgetMoved', id: 'b', offset: 1 }))).toEqual(['a', 'c', 'b']);
+    expect(ids(builderReducer(start, { type: 'widgetMoved', id: 'b', offset: -1 }))).toEqual([
+      'b',
+      'a',
+      'c',
+    ]);
+    expect(ids(builderReducer(start, { type: 'widgetMoved', id: 'b', offset: 1 }))).toEqual([
+      'a',
+      'c',
+      'b',
+    ]);
   });
 
   it('ignores a move past either end', () => {

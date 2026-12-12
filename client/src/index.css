@@ -9,7 +9,12 @@
   --success: #1e7e45;
   --warning: #9a5b00;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   color: var(--text);
   background: var(--bg);
   /* Keep a focused element from scrolling to behind the sticky sync bar. */

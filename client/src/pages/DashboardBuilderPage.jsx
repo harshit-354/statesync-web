@@ -22,7 +22,9 @@ function DashboardLoader({ id }) {
     return (
       <section>
         <h1>Dashboard not found</h1>
-        <p><Link to="/dashboards">Back to dashboards</Link></p>
+        <p>
+          <Link to="/dashboards">Back to dashboards</Link>
+        </p>
       </section>
     );
   }
@@ -36,8 +38,12 @@ function DashboardLoader({ id }) {
     return (
       <section>
         <h1>Dashboard</h1>
-        <p className="error" role="alert">Couldn't load this dashboard: {error.message}</p>
-        <button type="button" className="button" onClick={retry}>Try again</button>
+        <p className="error" role="alert">
+          Couldn't load this dashboard: {error.message}
+        </p>
+        <button type="button" className="button" onClick={retry}>
+          Try again
+        </button>
       </section>
     );
   }

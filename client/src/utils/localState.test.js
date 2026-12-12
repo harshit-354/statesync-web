@@ -8,9 +8,19 @@ const fromRemote = (version) => ({ state: remote(version), baseVersion: version,
 
 describe('chooseStartState', () => {
   it.each([
-    ['nothing anywhere: a fresh start', null, null, { state: null, baseVersion: 0, pending: false }],
+    [
+      'nothing anywhere: a fresh start',
+      null,
+      null,
+      { state: null, baseVersion: 0, pending: false },
+    ],
     ['only a server copy: use it', null, remote(5), fromRemote(5)],
-    ['only a local copy: use it, and create on the server', unsent, null, { ...unsent, baseVersion: 0 }],
+    [
+      'only a local copy: use it, and create on the server',
+      unsent,
+      null,
+      { ...unsent, baseVersion: 0 },
+    ],
     ['sent, server newer: use the server', local, remote(4), fromRemote(4)],
     ['sent, same version: use local', local, remote(3), local],
     ['unsent, same version: use local', unsent, remote(3), unsent],

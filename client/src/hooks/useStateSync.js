@@ -27,7 +27,14 @@ export function useStateSync(dashboardId, start, working) {
     createStateSync({
       userId: user.id,
       dashboardId,
-      state: { route, workflowStep, selectedWidgetId, draft, unsavedChangeCount, scrollY: startScrollY },
+      state: {
+        route,
+        workflowStep,
+        selectedWidgetId,
+        draft,
+        unsavedChangeCount,
+        scrollY: startScrollY,
+      },
       baseVersion: start.baseVersion,
       pending: start.pending,
       updatedAt: start.updatedAt,
