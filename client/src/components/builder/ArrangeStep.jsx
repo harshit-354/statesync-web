@@ -1,4 +1,5 @@
 import WidgetEditor from './WidgetEditor.jsx';
+import WidgetGrid from './WidgetGrid.jsx';
 import WidgetList from './WidgetList.jsx';
 
 export default function ArrangeStep({ builder, fields }) {
@@ -18,11 +19,14 @@ export default function ArrangeStep({ builder, fields }) {
         />
         <aside className="panel" aria-label="Widget settings">
           {selected ? (
-            <WidgetEditor
-              widget={selected}
-              fields={fields}
-              onChange={(changes) => builder.updateWidget(selected.id, changes)}
-            />
+            <>
+              <WidgetEditor
+                widget={selected}
+                fields={fields}
+                onChange={(changes) => builder.updateWidget(selected.id, changes)}
+              />
+              <WidgetGrid widgets={[selected]} datasetKey={draft.datasetKey} />
+            </>
           ) : (
             <p className="muted">Select a widget to edit it.</p>
           )}

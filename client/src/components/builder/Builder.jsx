@@ -1,6 +1,7 @@
 import { useBuilder } from '../../hooks/useBuilder.js';
 import ArrangeStep from './ArrangeStep.jsx';
 import DatasetStep from './DatasetStep.jsx';
+import ReviewStep from './ReviewStep.jsx';
 import Stepper from './Stepper.jsx';
 
 export default function Builder({ dashboard, datasets }) {
@@ -38,6 +39,7 @@ export default function Builder({ dashboard, datasets }) {
         />
       )}
       {workflowStep === 2 && <ArrangeStep builder={builder} fields={dataset.fields} />}
+      {workflowStep === 3 && <ReviewStep builder={builder} />}
     </section>
   );
 }

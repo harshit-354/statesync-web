@@ -26,3 +26,10 @@ How AI tooling was used to build StateSync Web, phase by phase: what I asked for
 - **Left for Phase 4:** the API doesn't check that a widget's field belongs to the chosen dataset, so the builder must handle widgets when the dataset changes.
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_
+
+## Phase 4 — Builder workflow
+
+- **Asked for:** 3-step builder, adding, editing, ordering and removing widgets, Recharts previews, Save and Publish, and an unsaved-change counter.
+- **Decisions made:** all edits go through one pure reducer, whose state is the shape Phase 5 will sync; the counter compares the draft with the saved dashboard instead of counting clicks; changing the dataset keeps the widgets and replaces only fields that no longer exist; a KPI shows the latest month.
+- **What I reviewed / changed:** _TODO_
+- **What I learned:** _TODO_

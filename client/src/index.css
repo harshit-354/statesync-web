@@ -126,7 +126,8 @@ a {
   font-weight: 600;
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
   width: 100%;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--border);
@@ -214,6 +215,237 @@ a {
 .dashboard-actions {
   display: flex;
   gap: 1rem;
+}
+
+/* ---------- Builder ---------- */
+
+.button.secondary {
+  border: 1px solid var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.builder-header h1 {
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.builder-header p {
+  margin: 0;
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.step-button[aria-current='step'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.step-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dataset-options {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: none;
+}
+
+.dataset-options legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.dataset-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dataset-option:has(input:checked) {
+  border-color: var(--primary);
+}
+
+.dataset-option .muted {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+/* minmax(0, ...) lets a column shrink below the width of its chart. */
+.arrange-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.panel {
+  min-width: 0;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.panel h2,
+.panel h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.widget-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.widget-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.widget-list li.selected {
+  border-color: var(--primary);
+}
+
+.widget-select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Large enough to tap on a tablet. */
+.icon-button {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.icon-button.danger {
+  color: var(--error);
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.review-actions p {
+  margin: 0;
+}
+
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.widget-grid p {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.widget-grid .kpi-value {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 600;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.data-table tbody th {
+  font-weight: 400;
+}
+
+/* Right-aligned, equal-width digits make a column of numbers easy to compare. */
+.data-table td,
+.data-table thead th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+/* Too narrow for two columns: put the edit panel below the list. */
+@media (max-width: 700px) {
+  .arrange-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Tablet and below: tighter padding so content keeps its width. */
