@@ -48,3 +48,15 @@ Workflow: plan mode → reviewed plan → manually approved each edit
 Verified: 59 server + 49 client tests; tested cross-device restore and a 409 conflict with two browser windows (screenshots)
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_
+
+## Phase 6 — Offline and conflicts
+
+- **Tool:** Claude Code CLI, plan mode first.
+- **Asked for:** offline detection, simulate-offline toggle, sending pending changes on reconnect, conflict dialog, resume banner. Also two Phase 5 gaps: send on the `online` event without an edit or reload, and keep the sync status visible on long pages.
+- **Decisions made:** the toggle fires the browser's own `online`/`offline` events and blocks every request in `api.js`, so simulated and real offline run the same code; the offline queue is the existing localStorage record per dashboard, because a snapshot contains every change before it; Resume and both conflict choices reload the page from the stored record, which also fetches the saved dashboard again in case the other device pressed Save.
+- **Beyond the spec:** reconnecting also sends changes of dashboards that aren't open; returning to the tab retries too, for Wi-Fi that stays connected without internet; `GET /state/latest` includes the dashboard name for the banner.
+- **Edge cases handled:** the connection returning before the old request has failed; another write arriving while the conflict dialog is open (the dialog comes back); a version already seen isn't offered again.
+- **Known limitations:** no field-level merge, the user picks one whole version; scroll position is part of the snapshot, so scrolling on an outdated device can cause a conflict; opening or reloading a dashboard needs a connection.
+- **Checked by the AI:** 60 server + 74 client tests, plus a scripted run in headless Chrome with two separate browser sessions (offline both ways, closed dashboard, resume, dismiss, both conflict choices, long page).
+- **What I reviewed / changed:** _TODO_
+- **What I learned:** _TODO_

@@ -129,6 +129,15 @@ describe('GET /api/state', () => {
     expect(`/state/${await latestId()}`).toBe(path);
   });
 
+  it('includes the dashboard name in the latest state', async () => {
+    const { body } = await ada('put', path, { ...state, baseVersion: 0 });
+
+    expect((await ada('get', '/state/latest')).body.state).toEqual({
+      ...body.state,
+      dashboardName: 'Sales Q4',
+    });
+  });
+
   it('forgets the state of a deleted dashboard', async () => {
     await ada('put', path, { ...state, baseVersion: 0 });
     await ada('delete', path.replace('/state', '/dashboards'));

@@ -3,6 +3,7 @@
 //   state,        the working state itself
 //   baseVersion,  the server version it builds on (0 = never synced)
 //   pending,      true while it holds changes the server hasn't confirmed
+//   updatedAt,    when the user last changed something in this browser
 // }
 // The user is part of the key because two people may share a browser.
 const keyFor = (userId, dashboardId) => `state:${userId}:${dashboardId}`;
@@ -22,6 +23,25 @@ export function writeLocalState(userId, dashboardId, record) {
     // Storage is full or blocked. Syncing to the server still works.
     console.warn('Could not save the working state in this browser', err);
   }
+}
+
+// Every dashboard with unsent changes, as [{ dashboardId, record }]. This is the
+// offline queue: one record per dashboard is enough, because each is a complete
+// snapshot, so the latest one already contains every change before it.
+export function listPendingStates(userId) {
+  const prefix = keyFor(userId, '');
+  const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+
+  return keys
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => key.slice(prefix.length))
+    .map((dashboardId) => ({ dashboardId, record: readLocalState(userId, dashboardId) }))
+    .filter(({ record }) => record?.pending);
+}
+
+// True if another device wrote a version that this browser hasn't seen yet.
+export function isNewerElsewhere(remote, local, deviceId) {
+  return remote.deviceId !== deviceId && remote.version > (local?.baseVersion ?? 0);
 }
 
 // Decides what to continue from when a dashboard opens: this browser's copy or

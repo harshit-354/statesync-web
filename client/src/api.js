@@ -1,3 +1,5 @@
+import { isOnline } from './utils/connection.js';
+
 // Small fetch wrapper. Every API call goes through here, so token handling
 // and error parsing live in one place and components only deal with data
 // or an ApiError.
@@ -38,6 +40,10 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body } = {}) {
+  // Also stops requests that would work, such as to localhost without Wi-Fi, so
+  // real and simulated offline behave the same.
+  if (!isOnline()) throw new ApiError(0, 'NETWORK_ERROR', 'You are offline');
+
   const headers = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;

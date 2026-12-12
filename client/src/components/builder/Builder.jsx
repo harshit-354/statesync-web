@@ -4,6 +4,7 @@ import { useBuilder } from '../../hooks/useBuilder.js';
 import { useStateSync } from '../../hooks/useStateSync.js';
 import { chooseStartState, readLocalState } from '../../utils/localState.js';
 import ArrangeStep from './ArrangeStep.jsx';
+import ConflictDialog from './ConflictDialog.jsx';
 import DatasetStep from './DatasetStep.jsx';
 import ReviewStep from './ReviewStep.jsx';
 import Stepper from './Stepper.jsx';
@@ -17,7 +18,7 @@ export default function Builder({ dashboard, datasets, remoteState }) {
   );
   const builder = useBuilder(dashboard, start.state);
   const { state, saved, unsavedChangeCount } = builder;
-  const syncStatus = useStateSync(dashboard.id, start, { ...state, unsavedChangeCount });
+  const sync = useStateSync(dashboard.id, start, { ...state, unsavedChangeCount });
   const { draft } = state;
   // Undefined until step 1 is done, or if the saved dataset no longer exists.
   const dataset = datasets.find((item) => item.key === draft.datasetKey);
@@ -46,8 +47,15 @@ export default function Builder({ dashboard, datasets, remoteState }) {
             ? 'No unsaved changes'
             : `${unsavedChangeCount} unsaved ${unsavedChangeCount === 1 ? 'change' : 'changes'}`}
         </p>
-        <SyncStatus status={syncStatus} />
       </header>
+
+      {/* Outside the header: a sticky element can't leave its parent. */}
+      <div className="sync-bar">
+        <SyncStatus status={sync.status} />
+      </div>
+      {sync.conflict && (
+        <ConflictDialog conflict={sync.conflict} onResolve={sync.resolveConflict} />
+      )}
 
       <Stepper
         currentStep={workflowStep}

@@ -1,9 +1,16 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import Builder from '../components/builder/Builder.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 
 export default function DashboardBuilderPage() {
   const { id } = useParams();
+  // Every navigation has its own key, even one to the same URL. So going to this
+  // page again loads everything again, which Resume and the conflict dialog use.
+  const { key } = useLocation();
+  return <DashboardLoader key={key} id={id} />;
+}
+
+function DashboardLoader({ id }) {
   const dashboard = useFetch(`/dashboards/${encodeURIComponent(id)}`);
   const datasets = useFetch('/datasets');
   // Where the user was in this dashboard, possibly on another device.
@@ -37,10 +44,8 @@ export default function DashboardBuilderPage() {
 
   if (!dashboard.data || !datasets.data || !session.data) return <p className="muted">Loading…</p>;
 
-  // The key gives each dashboard its own fresh state if the URL changes to another one.
   return (
     <Builder
-      key={id}
       dashboard={dashboard.data.dashboard}
       datasets={datasets.data.datasets}
       remoteState={session.data.state}

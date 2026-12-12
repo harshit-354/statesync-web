@@ -12,6 +12,8 @@
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
+  /* Keep a focused element from scrolling to behind the sticky sync bar. */
+  scroll-padding-top: 3.5rem;
 }
 
 * {
@@ -46,7 +48,15 @@ a {
 
 .app-nav {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.offline-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
 }
 
 .app-nav a.active {
@@ -236,9 +246,17 @@ a {
   margin: 0;
 }
 
+/* Stays in view on long pages. The background hides what scrolls under it. */
+.sync-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 0;
+  background: var(--bg);
+}
+
 .sync-status {
   display: inline-block;
-  margin-top: 0.5rem;
   padding: 0.2rem 0.7rem;
   border: 1px solid currentColor;
   border-radius: 999px;
@@ -465,6 +483,71 @@ a {
 
 .capitalize {
   text-transform: capitalize;
+}
+
+/* ---------- Resume banner and conflict dialog ---------- */
+
+/* At the bottom, so it is visible on long pages and never covers the sync bar. */
+.resume-banner {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  max-width: 1068px;
+  margin: 0 auto;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+}
+
+.resume-banner p {
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.conflict-dialog {
+  width: min(36rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+
+.conflict-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.conflict-dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.conflict-dialog table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.conflict-dialog th,
+.conflict-dialog td {
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
 }
 
 /* Too narrow for two columns: put the edit panel below the list. */
