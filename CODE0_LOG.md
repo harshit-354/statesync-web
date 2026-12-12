@@ -8,3 +8,11 @@ How AI tooling was used to build StateSync Web, phase by phase: what I asked for
 - **Decisions made:** npm workspaces, plain JS, Express 5 (async errors reach the error handler without a wrapper), `node --watch` instead of nodemon, Vite proxy for `/api` in dev.
 - **What I reviewed / changed:** _TODO_
 - **What I learned:** _TODO_
+
+## Phase 2 — Auth
+
+- **Asked for:** User model, register/login/me, JWT middleware, login and register pages, protected routes, tests.
+- **Decisions made:** `bcryptjs` (no native binary), one 7-day JWT holding only the user id, token in localStorage, duplicate emails caught by the unique index, only a 401 logs the user out (so an offline refresh keeps the session).
+- **Also fixed:** the API port is 5050 everywhere, because macOS AirPlay uses 5000.
+- **What I reviewed / changed:** _TODO_
+- **What I learned:** _TODO_

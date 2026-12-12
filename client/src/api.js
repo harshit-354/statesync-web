@@ -39,7 +39,7 @@ export class ApiError extends Error {
 
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = {};
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -59,6 +59,14 @@ export async function api(path, { method = 'GET', body } = {}) {
   const data = res.status === 204 ? null : await res.json().catch(() => null);
 
   if (!res.ok) {
+    // The server rejected our token, so log out. Compare with the current token
+    // first: a slow reply to an old request must not end a newer session.
+    if (res.status === 401 && token && token === getToken()) {
+      clearSession();
+      // This file is not a React component, so tell AuthContext with an event.
+      window.dispatchEvent(new Event('auth:expired'));
+    }
+
     // The server always sends { error: { code, message, details? } }.
     // Fall back to the HTTP status in case something else (a proxy) answered.
     const err = data?.error;
