@@ -1,3 +1,4 @@
+
 # StateSync Web
 
 **A dashboard builder that lets you stop on one device and continue on another, exactly where you were.**
@@ -10,8 +11,10 @@ StateSync Web treats that working state as something worth storing. It captures 
 
 ## Links
 
-- **Live demo:** `<LIVE_DEMO_URL>`
-- **Repository:** `<REPO_URL>`
+Live demo: https://statesync-web-wine.vercel.app
+Repo: https://github.com/harshit-354/statesync-web
+note: "Backend runs on Render's free tier; the first request may take ~50s to wake up."
+Deployment issues fixed section (optional but strong): health-check path mein backtick, VITE_API_URL mein trailing slash, macOS port 5000 AirPlay
 
 > The demo API runs on a free Render instance that sleeps when idle. The first request can take about a minute.
 
